@@ -4,6 +4,7 @@
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>LapiFix</AssemblyName>
     <RootNamespace>LapiFix</RootNamespace>
@@ -13,7 +14,7 @@
     <Copyright>Copyright (c) 2026 GonzaCass</Copyright>
     <Description>Diagnóstico y reparación de Windows</Description>
     <SatelliteResourceLanguages>es</SatelliteResourceLanguages>
-    <Version>0.3.0</Version>
+    <Version>0.4.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
   <ItemGroup>
@@ -26,7 +27,7 @@
     <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="4.0.2" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
   </ItemGroup>
-  <!-- WebView2 agrega tambi�n su control para WPF, que ac� no se usa. -->
+  <!-- WebView2 agrega también su control para WPF, que acá no se usa. -->
   <Target Name="QuitarWebView2Wpf" BeforeTargets="ResolveAssemblyReferences">
     <ItemGroup>
       <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />

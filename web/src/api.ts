@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useRef } from "react";
 import { toastError } from "./kit/feedback";
 import { invoke } from "./kit/ipc";
 
-export type Page = "home" | "repair" | "network" | "capture" | "storage";
+export type Page = "home" | "repair" | "network" | "capture" | "storage" | "optimize";
 export type Action = {
   index: number; name: string; description: string; changesSystem: boolean; category: string;
   requiresAdmin: boolean; program: string; command: string;
@@ -24,6 +24,19 @@ export type StutterEvent = {
 export type Report = {
   fileName: string; eventCount: number; events: StutterEvent[];
   summary: { durationMs: number | null; frames: number | null; fps: number | null; lowFps: number | null; p99: number | null } | null;
+};
+export type FindingStatus = "warn" | "suggest" | "info" | "ok";
+export type Fix = { id: string; label: string; explain: string; change: string; admin: boolean; restart: boolean };
+export type Finding = {
+  id: string; category: string; status: FindingStatus; title: string; detail: string; value: string | null;
+  fix: Fix | null; link: { label: string; target: string } | null; undo: boolean;
+};
+export type GpuProgram = { name: string; path: string; memory: number; canChange: boolean; preferred: boolean };
+export type Optimization = {
+  seconds: number; laptop: boolean; remote: boolean; writers: { name: string; rate: number; bytes: number }[];
+  disks: { number: number; name: string; system: boolean; ssd: boolean | null; rate: number; sinceBoot: number }[];
+  gpus: { name: string; dedicated: boolean; memory: number; displays: number; driver: string | null }[];
+  programs: GpuProgram[]; findings: Finding[];
 };
 export type UpdateInfo = { current: string; latest: string; available: boolean; url: string | null; size: number; notes: string };
 

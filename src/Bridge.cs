@@ -17,6 +17,8 @@ internal sealed class Bridge : IDisposable
     private readonly bool elevated = WindowsTools.IsAdministrator;
     private SystemMonitor monitor = new();
     private readonly SemaphoreSlim sampling = new(1, 1);
+    private readonly Optimizer optimizer = new();
+    private CancellationTokenSource? optimizeCancellation;
     private bool runningRepair;
     private bool capturing;
     private StutterCapture? capture;
@@ -30,7 +32,7 @@ internal sealed class Bridge : IDisposable
     {
         this.owner = owner;
         this.send = send;
-        startPage = arguments.FirstOrDefault() switch { "--reparacion" => "repair", "--captura" => "capture", "--red" => "network", _ => "home" };
+        startPage = arguments.FirstOrDefault() switch { "--reparacion" => "repair", "--captura" => "capture", "--red" => "network", "--optimizar" => "optimize", _ => "home" };
     }
 
     /// <summary>Operación que impide cerrar la ventana, si hay alguna.</summary>
@@ -97,6 +99,20 @@ internal sealed class Bridge : IDisposable
             case "PickFolder": return PickFolder(payload.GetProperty("downloads").GetBoolean());
             case "Scan": return await Scan(payload);
             case "CancelScan": scanCancellation?.Cancel(); return null;
+            case "Optimize": return await Optimize(payload.GetProperty("seconds").GetInt32());
+            case "CancelOptimize": optimizeCancellation?.Cancel(); return null;
+            case "ApplyFix": string fix = Text(payload, "id"); await Task.Run(() => Optimizer.Apply(fix)); return null;
+            case "UndoFix": string undo = Text(payload, "id"); await Task.Run(() => Optimizer.Undo(undo)); return null;
+            case "SetProgramGpu": optimizer.SetProgramGpu(Text(payload, "path"), payload.GetProperty("dedicated").GetBoolean()); return null;
+#if PRUEBA
+            case "TestHive": // Cambia HKCU, solo para este proceso, por un registro guardado en un archivo.
+                if (RegLoadAppKey(Text(payload, "file"), out nint hive, 0xF003F, 0, 0) != 0 || RegOverridePredefKey(unchecked((nint)(int)0x80000001), hive) != 0) throw new InvalidOperationException("Sin registro de prueba.");
+                return null;
+            case "TestRead":
+                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(Text(payload, "key"))) return key?.GetValue(Text(payload, "name"))?.ToString();
+            case "TestRules": return Optimizer.TestRules();
+            case "TestProgram": optimizer.TestProgram(Text(payload, "path")); return null;
+#endif
             case "RunCapture": return await RunCapture(Text(payload, "target").Trim());
             case "StopCapture": if (capture is { } session) await session.StopAsync(); return null;
             case "LaunchEngine": return await LaunchEngine();
@@ -151,7 +167,7 @@ internal sealed class Bridge : IDisposable
     private void Elevate(string page)
     {
         if (Busy is { } reason) throw new InvalidOperationException(reason.Text);
-        string argument = page switch { "capture" => "--captura", "network" => "--red", "repair" => "--reparacion", _ => "" };
+        string argument = page switch { "capture" => "--captura", "network" => "--red", "repair" => "--reparacion", "optimize" => "--optimizar", _ => "" };
         using var process = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, argument)
             { UseShellExecute = true, Verb = "runas", WorkingDirectory = AppContext.BaseDirectory });
         owner.BeginInvoke(owner.Close);
@@ -209,6 +225,15 @@ internal sealed class Bridge : IDisposable
             return new { result.Inspected, result.Matched, Files = result.Largest };
         }
         finally { scanCancellation = null; }
+    }
+
+    private async Task<object> Optimize(int seconds)
+    {
+        if (optimizeCancellation is not null) throw new InvalidOperationException("Ya hay un análisis en curso.");
+        using var cancellation = new CancellationTokenSource();
+        optimizeCancellation = cancellation;
+        try { return await optimizer.Scan(seconds, cancellation.Token); }
+        finally { optimizeCancellation = null; }
     }
 
     private async Task<object?> RunCapture(string target)
@@ -292,8 +317,13 @@ internal sealed class Bridge : IDisposable
     public void Dispose()
     {
         scanCancellation?.Cancel();
+        optimizeCancellation?.Cancel();
         trafficCancellation?.Cancel();
     }
 
+#if PRUEBA
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] private static extern int RegLoadAppKey(string file, out nint key, int access, int options, int reserved);
+    [DllImport("advapi32.dll")] private static extern int RegOverridePredefKey(nint key, nint replacement);
+#endif
     [DllImport("shell32.dll")] private static extern void SHChangeNotify(uint eventId, uint flags, nint first, nint second);
 }

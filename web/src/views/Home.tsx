@@ -1,4 +1,4 @@
-import { Activity, ArrowDown, ArrowUp, Cpu, FileSearch, HardDrive, Layers, MemoryStick, Network, Pause, Play, Stethoscope, Wrench, type LucideIcon } from "lucide-react";
+import { Activity, ArrowDown, ArrowUp, Cpu, FileSearch, Gauge, HardDrive, Layers, MemoryStick, Network, Pause, Play, Stethoscope, Wrench, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { open, percent, useApp, type Sample } from "../api";
 import { toastError } from "../kit/feedback";
@@ -51,6 +51,7 @@ export function HomeView() {
         </Card>
         <Card title="Accesos directos" icon={<Stethoscope />}>
           <div className="grid gap-2 [&>button]:justify-start">
+            <Button icon={<Gauge />} onClick={() => go("optimize")}>Ver qué se puede optimizar</Button>
             <Button icon={<Wrench />} onClick={() => go("repair", "")}>Reparar Windows</Button>
             <Button icon={<FileSearch />} onClick={() => go("storage")}>Buscar qué ocupa espacio</Button>
             <Button icon={<Activity />} onClick={() => go("capture")}>Diagnosticar tirones</Button>
