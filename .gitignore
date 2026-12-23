@@ -1,0 +1,10 @@
+bin/
+obj/
+dist/
+*.user
+/web/node_modules/
+
+# Paquetes de terceros y notas locales: no se redistribuyen con LapiFix.
+/*.zip
+/*.exe
+/ANALISIS.md
