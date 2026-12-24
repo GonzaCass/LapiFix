@@ -1,4 +1,4 @@
-import { Activity, FileSearch, Gauge, KeyRound, LayoutDashboard, Network, RefreshCw, ShieldCheck, Wrench, type LucideIcon } from "lucide-react";
+import { Activity, FileSearch, Gauge, KeyRound, LayoutDashboard, LockOpen, Network, RefreshCw, ShieldCheck, Wrench, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
 import { AppContext, elevate, open, useEvent, type Info, type Page, type UpdateInfo } from "./api";
 import { BrandIcon } from "./BrandIcon";
@@ -7,6 +7,7 @@ import { invoke } from "./kit/ipc";
 import { cn, errText, fmtBytes } from "./kit/lib";
 import { Button, Loading, Modal, Progress, Tag } from "./kit/ui";
 import { ResizeEdges, useWindowChrome, WindowControls } from "./kit/window";
+import { BitLockerView } from "./views/BitLocker";
 import { CaptureView } from "./views/Capture";
 import { HomeView } from "./views/Home";
 import { NetworkView } from "./views/Network";
@@ -19,11 +20,12 @@ const PAGES: Record<Page, { title: string; detail: string; icon: LucideIcon; vie
   repair: { title: "Reparación", detail: "Comprobá Windows y elegí qué arreglar", icon: Wrench, view: RepairView },
   optimize: { title: "Optimizar", detail: "Qué se puede mejorar en este equipo", icon: Gauge, view: OptimizeView },
   storage: { title: "Almacenamiento", detail: "Archivos grandes, viejos o repetidos", icon: FileSearch, view: StorageView },
+  bitlocker: { title: "BitLocker", detail: "Qué discos están cifrados y cómo quitarles la protección", icon: LockOpen, view: BitLockerView },
   network: { title: "Red por proceso", detail: "Qué programas usan tu conexión", icon: Network, view: NetworkView },
   capture: { title: "Tirones", detail: "Registrá por qué se traba un juego o el audio", icon: Activity, view: CaptureView },
 };
 const NAV: { label: string; pages: Page[] }[] = [
-  { label: "Tu PC", pages: ["home", "optimize", "repair", "storage"] },
+  { label: "Tu PC", pages: ["home", "optimize", "repair", "storage", "bitlocker"] },
   { label: "Diagnóstico", pages: ["network", "capture"] },
 ];
 

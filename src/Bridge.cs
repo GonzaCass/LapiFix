@@ -32,7 +32,7 @@ internal sealed class Bridge : IDisposable
     {
         this.owner = owner;
         this.send = send;
-        startPage = arguments.FirstOrDefault() switch { "--reparacion" => "repair", "--captura" => "capture", "--red" => "network", "--optimizar" => "optimize", _ => "home" };
+        startPage = arguments.FirstOrDefault() switch { "--reparacion" => "repair", "--captura" => "capture", "--red" => "network", "--optimizar" => "optimize", "--bitlocker" => "bitlocker", _ => "home" };
     }
 
     /// <summary>Operación que impide cerrar la ventana, si hay alguna.</summary>
@@ -104,7 +104,12 @@ internal sealed class Bridge : IDisposable
             case "ApplyFix": string fix = Text(payload, "id"); await Task.Run(() => Optimizer.Apply(fix)); return null;
             case "UndoFix": string undo = Text(payload, "id"); await Task.Run(() => Optimizer.Undo(undo)); return null;
             case "SetProgramGpu": optimizer.SetProgramGpu(Text(payload, "path"), payload.GetProperty("dedicated").GetBoolean()); return null;
+            case "GetBitLocker": return await BitLocker.Read();
+            case "DecryptDrive": await BitLocker.Decrypt(Text(payload, "letter")); return null;
+            case "PauseDecrypt": await BitLocker.Pause(Text(payload, "letter")); return null;
+            case "UnlockDrive": await BitLocker.Unlock(Text(payload, "letter"), Text(payload, "key")); return null;
 #if PRUEBA
+            case "TestBitLocker": BitLocker.Simulation = Text(payload, "script"); return null;
             case "TestHive": // Cambia HKCU, solo para este proceso, por un registro guardado en un archivo.
                 if (RegLoadAppKey(Text(payload, "file"), out nint hive, 0xF003F, 0, 0) != 0 || RegOverridePredefKey(unchecked((nint)(int)0x80000001), hive) != 0) throw new InvalidOperationException("Sin registro de prueba.");
                 return null;
@@ -167,7 +172,7 @@ internal sealed class Bridge : IDisposable
     private void Elevate(string page)
     {
         if (Busy is { } reason) throw new InvalidOperationException(reason.Text);
-        string argument = page switch { "capture" => "--captura", "network" => "--red", "repair" => "--reparacion", "optimize" => "--optimizar", _ => "" };
+        string argument = page switch { "capture" => "--captura", "network" => "--red", "repair" => "--reparacion", "optimize" => "--optimizar", "bitlocker" => "--bitlocker", _ => "" };
         using var process = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, argument)
             { UseShellExecute = true, Verb = "runas", WorkingDirectory = AppContext.BaseDirectory });
         owner.BeginInvoke(owner.Close);

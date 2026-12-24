@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useRef } from "react";
 import { toastError } from "./kit/feedback";
 import { invoke } from "./kit/ipc";
 
-export type Page = "home" | "repair" | "network" | "capture" | "storage" | "optimize";
+export type Page = "home" | "repair" | "network" | "capture" | "storage" | "optimize" | "bitlocker";
 export type Action = {
   index: number; name: string; description: string; changesSystem: boolean; category: string;
   requiresAdmin: boolean; program: string; command: string;
@@ -38,6 +38,8 @@ export type Optimization = {
   gpus: { name: string; dedicated: boolean; memory: number; displays: number; driver: string | null }[];
   programs: GpuProgram[]; findings: Finding[];
 };
+export type DriveState = "off" | "on" | "suspended" | "encrypting" | "decrypting" | "paused" | "locked" | "unknown";
+export type EncryptedDrive = { letter: string; label: string; total: number; system: boolean; removable: boolean; state: DriveState; percent: number | null };
 export type UpdateInfo = { current: string; latest: string; available: boolean; url: string | null; size: number; notes: string };
 
 type Event =

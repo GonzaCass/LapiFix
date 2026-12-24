@@ -27,6 +27,8 @@ internal static class Links
             "power" => ("ms-settings:powersleep", ""),
             "startup" => ("ms-settings:startupapps", ""),
             "update" => ("ms-settings:windowsupdate", ""),
+            "bitlocker" => BitLocker.Settings is { Length: > 0 } settings ? (settings, "") : (Sys("control.exe"), "/name Microsoft.BitLockerDriveEncryption"),
+            "recoveryKey" => ("https://aka.ms/myrecoverykey", ""),
             "nvidia" => ("https://www.nvidia.com/es-la/drivers/", ""),
             "amd" => ("https://www.amd.com/es/support/download/drivers.html", ""),
             "logs" => (Folder(WindowsTools.LogFolder), ""),
